@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sketchbook Ideas - MOKOTO</title>
+    
+    <!-- React & ReactDOM (Librerías del motor) -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Babel (Para entender el código moderno) -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Tailwind CSS (Estilos) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        /* Estilos base para scrollbar y selección */
+        body { background-color: #000000; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #111; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #df2531; }
+        ::selection { background-color: #df2531; color: white; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // --- ICONOS (SVG Integrados para no depender de librerías externas) ---
+        const IconBase = ({ children, size = 24, className = "", style = {} }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} style={style}>{children}</svg>
+        );
+        const Sparkles = (props) => <IconBase {...props}><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></IconBase>;
+        const BookOpen = (props) => <IconBase {...props}><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></IconBase>;
+        const Heart = (props) => <IconBase {...props}><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></IconBase>;
+        const RefreshCw = (props) => <IconBase {...props}><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M3 21v-5h5"/></IconBase>;
+        const PenTool = (props) => <IconBase {...props}><path d="m12 19 7-7 3 3-7 7-3-3z"/><path d="m18 13-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="m2 2 7.586 7.586"/><circle cx="11" cy="11" r="2"/></IconBase>;
+        const Trash2 = (props) => <IconBase {...props}><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></IconBase>;
+        const Layers = (props) => <IconBase {...props}><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></IconBase>;
+        const Save = (props) => <IconBase {...props}><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></IconBase>;
+        const Zap = (props) => <IconBase {...props}><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></IconBase>;
+        const Bot = (props) => <IconBase {...props}><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></IconBase>;
+        const Wifi = (props) => <IconBase {...props}><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></IconBase>;
+        const WifiOff = (props) => <IconBase {...props}><line x1="1" y1="1" x2="23" y2="23"/><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"/><path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"/><path d="M10.71 5.05A16 16 0 0 1 22.58 9"/><path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></IconBase>;
+        const Settings = (props) => <IconBase {...props}><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.47a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.35a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></IconBase>;
+        const Key = (props) => <IconBase {...props}><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></IconBase>;
+        const X = (props) => <IconBase {...props}><path d="M18 6 6 18"/><path d="m6 6 12 12"/></IconBase>;
+        const ExternalLink = (props) => <IconBase {...props}><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></IconBase>;
+
+        // --- DATOS Y CONSTANTES ---
+        const PROMPTS_DATA = [
+            { id: 1, category: 'Personajes', text: 'Un robot oxidado cuidando una flor' },
+            { id: 2, category: 'Personajes', text: 'Un gato con atuendo de astronauta' },
+            { id: 3, category: 'Personajes', text: 'Un anciano tocando un instrumento musical inventado' },
+            { id: 4, category: 'Personajes', text: 'Una sirena que vive en un pantano en lugar del mar' },
+            { id: 5, category: 'Personajes', text: 'Un guerrero medieval usando zapatillas modernas' },
+            { id: 6, category: 'Personajes', text: 'Un dragón miniatura durmiendo en una taza de té' },
+            { id: 7, category: 'Personajes', text: 'Retrato de tu propia mano dibujando' },
+            { id: 20, category: 'Escenarios', text: 'Una casa en el árbol conectada por puentes colgantes' },
+            { id: 21, category: 'Escenarios', text: 'Una ciudad sumergida bajo el agua con luces de neón' },
+            { id: 22, category: 'Escenarios', text: 'El interior de una tienda de pociones mágicas' },
+            { id: 23, category: 'Escenarios', text: 'Un bosque donde los árboles son setas gigantes' },
+            { id: 24, category: 'Escenarios', text: 'Una estación de tren abandonada y cubierta de vegetación' },
+            { id: 25, category: 'Escenarios', text: 'Vista desde la ventana de un rascacielos futurista' },
+            { id: 40, category: 'Objetos', text: 'Una cámara antigua hecha de madera' },
+            { id: 41, category: 'Objetos', text: 'Tu desayuno de hoy, pero estilo cubista' },
+            { id: 42, category: 'Objetos', text: 'Un par de zapatos viejos con mucha personalidad' },
+            { id: 43, category: 'Objetos', text: 'Una lámpara que emite oscuridad en lugar de luz' },
+            { id: 44, category: 'Objetos', text: 'Cristales flotantes brillando' },
+            { id: 45, category: 'Objetos', text: 'Una llave con un diseño imposible' },
+            { id: 60, category: 'Abstracto', text: 'Dibuja el sonido de la lluvia' },
+            { id: 61, category: 'Abstracto', text: 'La sensación de tener prisa' },
+            { id: 62, category: 'Abstracto', text: 'Caos vs. Orden' },
+            { id: 63, category: 'Abstracto', text: 'Una explosión de colores geométricos' },
+            { id: 64, category: 'Abstracto', text: 'El silencio representado visualmente' },
+        ];
+
+        const CHALLENGES = [
+            'Sin levantar el lápiz del papel (línea continua)',
+            'Usa solo 3 colores',
+            'Dibuja con tu mano no dominante',
+            'Tienes solo 5 minutos',
+            'Estilo Pixel Art',
+            'Solo usando formas geométricas',
+            'Alto contraste (solo blanco y negro, sin grises)',
+            'Dibuja sin mirar el papel',
+        ];
+
+        // --- COMPONENTE PRINCIPAL ---
+        function App() {
+            const [currentPrompt, setCurrentPrompt] = useState(null);
+            const [selectedCategory, setSelectedCategory] = useState('Todas');
+            const [favorites, setFavorites] = useState([]);
+            const [activeChallenge, setActiveChallenge] = useState(null);
+            const [isAnimating, setIsAnimating] = useState(false);
+            const [activeTab, setActiveTab] = useState('generator');
+            const [useAI, setUseAI] = useState(false);
+            
+            const [apiKey, setApiKey] = useState('');
+            const [showSettings, setShowSettings] = useState(false);
+            const [tempKey, setTempKey] = useState('');
+
+            useEffect(() => {
+                generateLocalIdea();
+                const storedKey = localStorage.getItem('sketchbook_gemini_key');
+                if (storedKey) {
+                    setApiKey(storedKey);
+                    setTempKey(storedKey);
+                }
+                const savedFavs = localStorage.getItem('sketchbook_favorites');
+                if (savedFavs) {
+                    setFavorites(JSON.parse(savedFavs));
+                }
+            }, []);
+
+            useEffect(() => {
+                localStorage.setItem('sketchbook_favorites', JSON.stringify(favorites));
+            }, [favorites]);
+
+            const saveApiKey = () => {
+                localStorage.setItem('sketchbook_gemini_key', tempKey);
+                setApiKey(tempKey);
+                setShowSettings(false);
+            };
+
+            const clearApiKey = () => {
+                localStorage.removeItem('sketchbook_gemini_key');
+                setApiKey('');
+                setTempKey('');
+                setUseAI(false);
+            };
+
+            const generateChallenge = () => {
+                if (Math.random() > 0.7) {
+                    const randomChallenge = CHALLENGES[Math.floor(Math.random() * CHALLENGES.length)];
+                    setActiveChallenge(randomChallenge);
+                } else {
+                    setActiveChallenge(null);
+                }
+            };
+
+            const generateLocalIdea = () => {
+                setIsAnimating(true);
+                setTimeout(() => {
+                    let filteredPrompts = PROMPTS_DATA;
+                    if (selectedCategory !== 'Todas') {
+                        filteredPrompts = PROMPTS_DATA.filter(p => p.category === selectedCategory);
+                    }
+                    const randomPrompt = filteredPrompts[Math.floor(Math.random() * filteredPrompts.length)];
+                    setCurrentPrompt({ ...randomPrompt, isAI: false });
+                    generateChallenge();
+                    setIsAnimating(false);
+                }, 400);
+            };
+
+            const generateAIIdea = async () => {
+                if (!apiKey) {
+                    setShowSettings(true);
+                    return;
+                }
+
+                setIsAnimating(true);
+                try {
+                    const categoryContext = selectedCategory === 'Todas' 
+                        ? 'cualquier categoría artística (Personajes, Escenarios, Objetos o Abstracto)' 
+                        : `la categoría "${selectedCategory}"`;
+
+                    const response = await fetch(
+                        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`,
+                        {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                contents: [{
+                                    parts: [{
+                                        text: `Genera una idea breve, creativa y única para dibujar en un sketchbook. Contexto: ${categoryContext}. Estilo: Imaginativo, un poco surrealista o interesante visualmente. Longitud: Máximo 15 palabras. Idioma: Español. Formato: Solo devuelve el texto de la idea, nada más. Sin comillas.`
+                                    }]
+                                }]
+                            })
+                        }
+                    );
+
+                    if (!response.ok) throw new Error('Error en API');
+
+                    const data = await response.json();
+                    const aiText = data.candidates?.[0]?.content?.parts?.[0]?.text || "Idea abstracta misteriosa";
+
+                    setCurrentPrompt({
+                        id: Date.now(),
+                        category: selectedCategory === 'Todas' ? 'IA Generativa' : selectedCategory,
+                        text: aiText,
+                        isAI: true
+                    });
+                    generateChallenge();
+
+                } catch (error) {
+                    console.error("Error generando con IA:", error);
+                    alert("Error con la IA: Verifica tu API Key.");
+                    generateLocalIdea();
+                } finally {
+                    setIsAnimating(false);
+                }
+            };
+
+            const handleGenerate = () => {
+                if (useAI) {
+                    if(!apiKey) setShowSettings(true);
+                    else generateAIIdea();
+                } else {
+                    generateLocalIdea();
+                }
+            };
+
+            const handleAIToggle = () => {
+                if (!useAI && !apiKey) setShowSettings(true);
+                else setUseAI(!useAI);
+            };
+
+            const toggleFavorite = (prompt) => {
+                if (favorites.some(fav => fav.id === prompt.id)) {
+                    setFavorites(favorites.filter(fav => fav.id !== prompt.id));
+                } else {
+                    setFavorites([...favorites, { ...prompt, challenge: activeChallenge }]);
+                }
+            };
+
+            const isFavorite = (promptId) => favorites.some(fav => fav.id === promptId);
+
+            const categories = ['Todas', 'Personajes', 'Escenarios', 'Objetos', 'Abstracto'];
+            const theme = { red: '#df2531', black: '#000000', white: '#ffffff', darkGrey: '#111111' };
+
+            return (
+                <div className="min-h-screen font-sans text-white transition-colors duration-300 relative overflow-x-hidden" style={{ backgroundColor: theme.black }}>
+                    
+                    {/* Fondo Degradado */}
+                    <div className="fixed inset-0 z-0 pointer-events-none opacity-20"
+                         style={{ background: `radial-gradient(circle at 50% 10%, ${theme.red} 0%, transparent 60%)` }}>
+                    </div>
+
+                    {/* Header */}
+                    <header className="relative z-10 p-4 sticky top-0 backdrop-blur-md border-b border-white/10">
+                        <div className="max-w-3xl mx-auto flex justify-between items-center">
+                            <div className="flex items-center gap-3">
+                                <div className="p-2 rounded bg-white/5 border border-white/10">
+                                    <Zap className="w-6 h-6" style={{ color: theme.red }} />
+                                </div>
+                                <h1 className="text-xl sm:text-2xl font-black tracking-widest uppercase text-white">
+                                    SKETCH<span style={{ color: theme.red }}>BOOK</span>
+                                </h1>
+                            </div>
+                            <nav className="flex gap-2 items-center">
+                                <button onClick={() => setShowSettings(true)} className={`p-2 rounded-lg transition-all duration-300 ${!apiKey ? 'animate-pulse text-red-400' : 'text-stone-500 hover:text-white hover:bg-white/5'}`} title="Configurar API Key">
+                                    <Settings size={20} />
+                                </button>
+                                <button onClick={() => setActiveTab('generator')} className={`flex items-center gap-2 px-3 py-2 rounded-lg font-bold text-sm transition-all duration-300 ${activeTab === 'generator' ? 'text-white shadow-lg shadow-red-900/20' : 'text-stone-500 hover:text-white hover:bg-white/5'}`} style={{ backgroundColor: activeTab === 'generator' ? theme.red : 'transparent' }}>
+                                    <Sparkles size={16} />
+                                    <span className="hidden sm:inline">Generador</span>
+                                </button>
+                                <button onClick={() => setActiveTab('favorites')} className={`flex items-center gap-2 px-3 py-2 rounded-lg font-bold text-sm transition-all duration-300 ${activeTab === 'favorites' ? 'bg-white text-black' : 'text-stone-500 hover:text-white hover:bg-white/5'}`}>
+                                    <Heart size={16} />
+                                    <span className="hidden sm:inline">Guardados</span>
+                                    {favorites.length > 0 && (
+                                        <span className="ml-1 text-[10px] px-1.5 py-0.5 rounded-full font-bold" style={{ backgroundColor: activeTab === 'favorites' ? theme.black : theme.red, color: activeTab === 'favorites' ? theme.white : theme.white }}>{favorites.length}</span>
+                                    )}
+                                </button>
+                            </nav>
+                        </div>
+                    </header>
+
+                    {/* Modal Settings */}
+                    {showSettings && (
+                        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
+                            <div className="bg-[#111] border border-white/10 rounded-xl w-full max-w-md p-6 shadow-2xl relative overflow-hidden">
+                                <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-[#df2531] to-transparent"></div>
+                                <div className="flex justify-between items-start mb-6">
+                                    <div className="flex items-center gap-3">
+                                        <div className="p-2 bg-white/5 rounded-lg border border-white/10"><Key size={20} className="text-[#df2531]" /></div>
+                                        <div><h3 className="text-xl font-bold text-white uppercase tracking-wide">Configuración API</h3><p className="text-xs text-stone-500">Conecta Google Gemini AI</p></div>
+                                    </div>
+                                    <button onClick={() => setShowSettings(false)} className="text-stone-500 hover:text-white transition-colors"><X size={24} /></button>
+                                </div>
+                                <div className="space-y-4">
+                                    <div>
+                                        <label className="block text-xs font-bold text-stone-400 uppercase tracking-wider mb-2">Gemini API Key</label>
+                                        <input type="password" value={tempKey} onChange={(e) => setTempKey(e.target.value)} placeholder="Pega tu clave AIza..." className="w-full bg-black border border-white/20 rounded-lg px-4 py-3 text-white placeholder-stone-600 focus:outline-none focus:border-[#df2531] transition-all font-mono text-sm" />
+                                    </div>
+                                    <div className="bg-white/5 rounded-lg p-3 text-xs text-stone-400 border border-white/5 flex gap-2">
+                                        <div className="min-w-[4px] bg-[#df2531] rounded-full"></div>
+                                        <p>Tu clave se guarda localmente en tu navegador. No se envía a nadie excepto a Google.</p>
+                                    </div>
+                                    <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noreferrer" className="flex items-center gap-2 text-xs text-[#df2531] hover:underline font-bold tracking-wide">OBTENER API KEY <ExternalLink size={10} /></a>
+                                    <div className="flex gap-3 pt-4">
+                                        {apiKey && <button onClick={clearApiKey} className="px-4 py-3 rounded-lg font-bold text-xs uppercase tracking-wider border border-white/10 text-stone-400 hover:bg-white/5 hover:text-white transition-all flex-1">Borrar</button>}
+                                        <button onClick={saveApiKey} className="px-4 py-3 rounded-lg font-bold text-sm uppercase tracking-wider bg-[#df2531] text-white hover:bg-red-600 transition-all flex-[2]">Guardar</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    <main className="relative z-10 max-w-3xl mx-auto p-4 pb-20">
+                        {activeTab === 'generator' && (
+                            <div className="space-y-8 animate-in fade-in zoom-in duration-500">
+                                <div className="flex flex-wrap gap-2 justify-center mt-8">
+                                    {categories.map(cat => (
+                                        <button key={cat} onClick={() => setSelectedCategory(cat)} className={`px-5 py-2 rounded-full font-bold text-xs uppercase tracking-wider border transition-all duration-300 ${selectedCategory === cat ? 'text-white shadow-[0_0_15px_rgba(223,37,49,0.5)]' : 'bg-transparent text-stone-500 border-white/10 hover:border-[#df2531] hover:text-[#df2531]'}`} style={{ backgroundColor: selectedCategory === cat ? theme.red : 'transparent', borderColor: selectedCategory === cat ? theme.red : '' }}>{cat}</button>
+                                    ))}
+                                </div>
+
+                                <div className="relative mt-8 group">
+                                    <div className="absolute -inset-1 rounded-2xl blur opacity-25 group-hover:opacity-50 transition duration-1000 group-hover:duration-200" style={{ backgroundColor: theme.red }}></div>
+                                    <div className={`relative bg-white text-black rounded-xl p-8 sm:p-14 text-center shadow-2xl transition-all duration-500 ${isAnimating ? 'opacity-50 blur-sm scale-95' : 'opacity-100 blur-0 scale-100'}`}>
+                                        {currentPrompt && (
+                                            <>
+                                                <div className="flex flex-col items-center">
+                                                    <div className="flex items-center gap-2 mb-8">
+                                                        <span className="inline-block px-3 py-1 text-white text-[10px] font-black uppercase tracking-[0.2em] rounded" style={{ backgroundColor: theme.black }}>{currentPrompt.category}</span>
+                                                        {currentPrompt.isAI && <span className="flex items-center gap-1 px-2 py-1 bg-blue-100 text-blue-600 text-[10px] font-black uppercase tracking-wider rounded border border-blue-200"><Bot size={12} /> AI</span>}
+                                                    </div>
+                                                    <h2 className="text-3xl sm:text-5xl font-black text-black leading-tight mb-10 tracking-tight">{currentPrompt.text}</h2>
+                                                </div>
+                                                {activeChallenge && (
+                                                    <div className="relative overflow-hidden bg-stone-100 border-l-4 p-5 mb-10 text-left max-w-md mx-auto rounded-r-lg" style={{ borderColor: theme.red }}>
+                                                        <div className="flex items-center gap-2 mb-2 font-bold text-xs uppercase tracking-wider" style={{ color: theme.red }}><Layers size={14} /> Modo Hardcore</div>
+                                                        <p className="text-black font-bold text-lg">"{activeChallenge}"</p>
+                                                    </div>
+                                                )}
+                                                <div className="flex justify-center gap-4">
+                                                    <button onClick={() => toggleFavorite(currentPrompt)} className={`p-4 rounded-full border-2 transition-all duration-300 ${isFavorite(currentPrompt.id) ? 'bg-red-50 border-transparent' : 'bg-transparent border-stone-200 hover:border-black text-stone-300 hover:text-black'}`} style={{ color: isFavorite(currentPrompt.id) ? theme.red : '' }} title="Guardar"><Heart className={isFavorite(currentPrompt.id) ? 'fill-current' : ''} size={24} /></button>
+                                                </div>
+                                            </>
+                                        )}
+                                    </div>
+                                </div>
+
+                                <div className="flex flex-col items-center gap-6 pt-4">
+                                    <button onClick={handleAIToggle} className={`flex items-center gap-3 px-4 py-2 rounded-full border transition-all duration-300 ${useAI ? 'bg-white/10 border-white/30 text-white' : 'bg-transparent border-white/5 text-stone-500'}`}>
+                                        <div className={`w-10 h-6 rounded-full p-1 transition-colors duration-300 flex items-center ${useAI ? 'bg-blue-500' : 'bg-stone-700'}`}><div className={`w-4 h-4 bg-white rounded-full shadow-sm transform transition-transform duration-300 ${useAI ? 'translate-x-4' : 'translate-x-0'}`}></div></div>
+                                        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider">{useAI ? <Wifi size={14} className="text-blue-400"/> : <WifiOff size={14}/>}<span>Modo IA {useAI ? 'ON' : 'OFF'}</span></div>
+                                    </button>
+                                    <button onClick={handleGenerate} disabled={isAnimating} className="relative group overflow-hidden px-10 py-5 rounded-full font-black text-lg uppercase tracking-wider text-white transition-all transform hover:-translate-y-1 hover:shadow-[0_0_30px_rgba(223,37,49,0.6)] active:scale-95 w-full sm:w-auto text-center flex justify-center" style={{ backgroundColor: theme.red }}>
+                                        <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300"></div>
+                                        <div className="relative flex items-center gap-3">{useAI ? <Bot className={`w-6 h-6 ${isAnimating ? 'animate-bounce' : ''}`} /> : <RefreshCw className={`w-6 h-6 ${isAnimating ? 'animate-spin' : 'group-hover:rotate-180 transition-transform duration-500'}`} />}<span>{useAI ? 'Generar con IA' : 'Generar Local'}</span></div>
+                                    </button>
+                                </div>
+                                <div className="text-center text-stone-500 text-xs mt-8 flex flex-col items-center gap-3 uppercase tracking-widest opacity-60"><PenTool size={14} /><p>creado por Vale</p></div>
+                            </div>
+                        )}
+
+                        {activeTab === 'favorites' && (
+                            <div className="animate-in slide-in-from-right duration-300 mt-6">
+                                <div className="flex justify-between items-end mb-8 border-b border-white/10 pb-4">
+                                    <h2 className="text-2xl font-black text-white uppercase tracking-wider">Colección</h2>
+                                    <span className="text-sm font-bold" style={{ color: theme.red }}>{favorites.length} ITEMS</span>
+                                </div>
+                                {favorites.length === 0 ? (
+                                    <div className="text-center py-24 rounded-2xl border border-dashed border-white/10 bg-white/5">
+                                        <div className="inline-flex p-4 rounded-full mb-4 bg-black border border-white/10"><Save className="w-8 h-8 text-stone-600" /></div>
+                                        <h3 className="text-lg font-bold text-white mb-1">Vacío</h3>
+                                        <p className="text-stone-500 text-sm">No hay datos guardados.</p>
+                                        <button onClick={() => setActiveTab('generator')} className="mt-6 font-bold text-sm uppercase tracking-wider hover:underline" style={{ color: theme.red }}>Ir al Generador</button>
+                                    </div>
+                                ) : (
+                                    <div className="grid gap-4">
+                                        {favorites.map((fav, index) => (
+                                            <div key={`${fav.id}-${index}`} className="relative p-6 rounded-xl border transition-all duration-300 group hover:-translate-y-1" style={{ backgroundColor: theme.darkGrey, borderColor: 'rgba(255,255,255,0.1)' }}>
+                                                <div className="absolute left-0 top-0 bottom-0 w-1 rounded-l-xl transition-all duration-300 group-hover:bg-[#df2531]"></div>
+                                                <div className="flex justify-between items-start">
+                                                    <div className="flex-1">
+                                                        <div className="flex items-center gap-2 mb-2"><span className="text-[10px] font-bold text-stone-500 uppercase tracking-widest block">{fav.category}</span>{fav.isAI && <span className="text-[9px] px-1.5 py-0.5 bg-blue-900/30 text-blue-400 rounded border border-blue-900/50 uppercase font-bold tracking-wider flex items-center gap-1"><Bot size={10} /> IA</span>}</div>
+                                                        <h3 className="text-xl font-bold text-white mb-3 leading-snug">{fav.text}</h3>
+                                                        {fav.challenge && <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-black rounded border border-white/10 text-[10px] uppercase font-bold tracking-wide" style={{ color: theme.red }}><Layers size={12} />{fav.challenge}</div>}
+                                                    </div>
+                                                    <button onClick={() => toggleFavorite(fav)} className="text-stone-600 hover:text-red-500 p-2 opacity-0 group-hover:opacity-100 transition-all" title="Eliminar"><Trash2 size={20} /></button>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+                        )}
+                    </main>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
